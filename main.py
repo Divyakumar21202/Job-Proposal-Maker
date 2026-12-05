@@ -1,22 +1,40 @@
 from proposal_agent import app
-from langchain_community.document_loaders import PyPDFLoader
+from profile_documents import (
+    PROFILE_DOCUMENTS_DIR,
+    list_profile_documents,
+    load_profile_document,
+    select_profile_document,
+)
 
-loader = PyPDFLoader("DivyaKumar_Resume_IIIT.pdf")
 
-docs = loader.load()
+def main():
+    profile_documents = list_profile_documents()
+    if not profile_documents:
+        raise SystemExit(
+            f"No PDF or TXT profile documents found in {PROFILE_DOCUMENTS_DIR}. "
+            "Add a document and run the app again."
+        )
 
-user_profile = "\n".join(doc.page_content for doc in docs)
+    profile_document = select_profile_document(profile_documents)
+    try:
+        user_profile = load_profile_document(profile_document)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Could not read {profile_document.name}: {error}") from error
 
-job_description = input("Enter job details: ")
+    job_description = input("Enter job details: ")
 
-user_input = "Please help me to make proposal for the given details."
+    user_input = "Please help me to make proposal for the given details."
 
-while user_input != "exit":
-    result = app.invoke({
-        "job_description":job_description, 
-        "user_input":user_input,
-        "user_profile":user_profile,
-    })
-    print("ai: ",result["result"])
-    user_input = input("you: ")
+    while user_input != "exit":
+        result = app.invoke({
+            "job_description": job_description,
+            "user_input": user_input,
+            "user_profile": user_profile,
+        })
+        print("ai: ", result["result"])
+        user_input = input("you: ")
+
+
+if __name__ == "__main__":
+    main()
 

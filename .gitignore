@@ -1,6 +1,7 @@
 
-*.pdf
 
 *.pyc
 
 .env
+
+user_data/

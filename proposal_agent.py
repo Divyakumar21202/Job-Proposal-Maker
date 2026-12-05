@@ -84,13 +84,14 @@ graph.add_edge("proposal_maker",END)
 app = graph.compile()
 
 
-# Generating Graph Image
-print("Generating graph image...")
+if __name__ == "__main__":
+    # Generating Graph Image
+    print("Generating graph image...")
 
-# Save the Mermaid PNG to a file
-png_data = app.get_graph().draw_mermaid_png()
+    # Save the Mermaid PNG to a file
+    png_data = app.get_graph().draw_mermaid_png()
 
-with open("graph.png", "wb") as f:
-    f.write(png_data)
-    print("Graph png has been generated successfully!")
+    with open("graph.png", "wb") as f:
+        f.write(png_data)
+        print("Graph png has been generated successfully!")
 
