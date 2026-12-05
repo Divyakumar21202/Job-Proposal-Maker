@@ -5,9 +5,26 @@ from profile_documents import (
     load_profile_document,
     select_profile_document,
 )
+from proposal_examples import (
+    PROPOSAL_EXAMPLES_DIR,
+    load_proposal_examples,
+    select_proposal_type,
+)
 
 
 def main():
+    proposal_type = select_proposal_type()
+    try:
+        proposal_examples = load_proposal_examples(proposal_type)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Could not read proposal examples: {error}") from error
+
+    if not proposal_examples:
+        print(
+            f"No examples found for {proposal_type} in "
+            f"{PROPOSAL_EXAMPLES_DIR / proposal_type}; continuing without examples."
+        )
+
     profile_documents = list_profile_documents()
     if not profile_documents:
         raise SystemExit(
@@ -30,6 +47,8 @@ def main():
             "job_description": job_description,
             "user_input": user_input,
             "user_profile": user_profile,
+            "proposal_type": proposal_type,
+            "proposal_examples": proposal_examples,
         })
         print("ai: ", result["result"])
         user_input = input("you: ")
